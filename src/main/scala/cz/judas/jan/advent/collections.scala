@@ -48,8 +48,14 @@ class Histogram[K](values: Map[K, Int]):
       ._1
     
   def entriesDescending(tieBreaker: Ordering[K]): Seq[(K, Int)] =
+    sortedEntries(_.reverse)(tieBreaker)
+
+  def entriesAscending(tieBreaker: Ordering[K]): Seq[(K, Int)] =
+    sortedEntries(ordering => ordering)(tieBreaker)
+
+  private def sortedEntries(orderingUpdate: Ordering[(K, Int)] => Ordering[(K, Int)])(tieBreaker: Ordering[K]): Seq[(K, Int)] =
     values.toSeq
-      .sorted(using Ordering.by[(K, Int), Int](_._2).reverse.orElse(tieBreaker.on(_._1)))
+      .sorted(using orderingUpdate(Ordering.by[(K, Int), Int](_._2)).orElse(tieBreaker.on(_._1)))
 
 
 extension[A] (values: IterableOnce[A])
