@@ -12,6 +12,9 @@ class Day02Test:
     assert(Day02.part1(InputData.fromString("vbgyor")) == 30)
     assert(Day02.part1(InputData.fromString("vvvvvv")) == 35)
 
-//  @Test
-//  def part2Works(): Unit =
-//    assert(Day02.part2(input) == 0)
+  @Test
+  def part2Works(): Unit =
+    assert(Day02.part2(InputData.fromString("rybryb")) == 32)
+    assert(Day02.part2(InputData.fromString("vrvbvg")) == 33)
+    assert(Day02.part2(InputData.fromString("groovyyoyo")) == 55)
+    assert(Day02.part2(InputData.fromString("roygbvroygbvroygbv")) == 103)
