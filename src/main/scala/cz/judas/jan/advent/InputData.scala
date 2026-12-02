@@ -22,7 +22,7 @@ class InputData(content: String):
     content.linesIterator
 
   def whole: String =
-    content
+    content.trim
 
   def stream: ParseStream =
     ParseStream(whole)

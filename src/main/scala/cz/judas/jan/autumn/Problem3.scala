@@ -7,7 +7,7 @@ import scala.annotation.tailrec
 
 object Problem3:
   def solve(input: InputData): Long =
-    val file = Base64.getDecoder.decode(input.whole.trim).toList
+    val file = Base64.getDecoder.decode(input.whole).toList
     val (numEntries, remainingFile) = parseNumber(file.drop(4))
     processObjects(file, remainingFile, 0, numEntries)
 

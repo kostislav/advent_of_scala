@@ -10,14 +10,14 @@ object Day05:
   private val hexNumbers = "0123456789abcdef"
 
   def part1(input: InputData): String =
-    val doorId = input.whole.trim
+    val doorId = input.whole
     passwordHashes(doorId)
       .take(8)
       .map(hashStart => hexDigit((hashStart >> 16) & 0xF))
       .mkString("")
 
   def part2(input: InputData): String =
-    val doorId = input.whole.trim
+    val doorId = input.whole
     val password = mutable.TreeMap[Long, Char]()
     val hashIterator = passwordHashes(doorId)
     while password.size < 8 do

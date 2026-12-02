@@ -7,14 +7,14 @@ object Day02:
 
   def part1(input: InputData): Int =
     val waypointsTwice = waypoints * 2
-    input.whole.trim.foldLeft(('r', 0)):
+    input.whole.foldLeft(('r', 0)):
       case ((pos, length), next) =>
         val current = waypoints.indexOf(pos)
         (next, length + waypointsTwice.indexOf(next, current + 1) - current)
     ._2
 
   def part2(input: InputData): Int =
-    val instructions = input.whole.trim
+    val instructions = input.whole
     val reversedWaypoints = waypoints.drop(1).reverse
     val furthestColor = instructions.toSet.map(reversedWaypoints.indexOf(_)).max + 1
     instructions.length * 6 - furthestColor
