@@ -318,7 +318,7 @@ class ParsingMacros(using q: Quotes):
           Parameter(sym.name, TypeRef.from(typeArg))
         Method(TypeApply(Select(New(TypeIdent(typeSymbol)), primaryConstructor), typeArgs.map(Inferred(_))), parameters, this)
       else
-        val parameters = primaryConstructor.paramSymss(0).map: sym =>
+        val parameters = primaryConstructor.paramSymss.head.map: sym =>
           Parameter(sym.name, TypeRef.from(typeRepr.memberType(sym)))
         Method(Select(New(TypeIdent(typeSymbol)), primaryConstructor), parameters, this)
 
