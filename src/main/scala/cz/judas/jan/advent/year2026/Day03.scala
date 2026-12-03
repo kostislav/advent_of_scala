@@ -1,32 +1,36 @@
 package cz.judas.jan.advent.year2026
 
-import cz.judas.jan.advent.{InputData, Position, cartesianProduct}
+import cz.judas.jan.advent.{Array2d, InputData, Position, RelativePosition}
 
 object Day03:
   def part1(input: InputData): Int =
     val map = input.asArray2d
-    var result = 0
-    map.rowIndices.foreach: row1 =>
-      map.columnIndices.foreach: col1 =>
-        if map.get(Position(row1, col1)) == Some('#') then
-          (1 until map.numRows.max(map.numColumns)).foreach: offset =>
-            if map.get(Position(row1, col1 + offset)) == Some('#') && map.get(Position(row1 + offset, col1)) == Some('#') && map.get(Position(row1 + offset, col1 + offset)) == Some('#') then
-              result += 1
-
-    result
+    map.indices
+      .map: pos =>
+        if isTree(map, pos) then
+          val maxSideLength = (map.numRows - pos.row).min(map.numColumns - pos.column) - 1
+          (1 to maxSideLength).count: sideLength =>
+            isSquare(map, pos, RelativePosition(0, sideLength))
+        else
+          0
+      .sum
 
   def part2(input: InputData): Int =
     val map = input.asArray2d
-    var result = 0
-    val trees = map.indices.filter(pos => map.get(pos) == Some('#')).toSeq
-    trees.cartesianProduct(trees).foreach:
-      case (pos1, pos2) =>
-        if pos1 != pos2 then
-          val rowOffset = pos2.row - pos1.row
-          val colOffset = pos2.column - pos1.column
-          if map.get(Position(pos1.row - colOffset, pos1.column + rowOffset)) == Some('#') && map.get(Position(pos2.row - colOffset, pos2.column + rowOffset)) == Some('#') then
-            result += 1
+    map.indices
+      .map: pos =>
+        if isTree(map, pos) then
+          (0 to pos.row).map: rowOffset =>
+            ((pos.column + 1) until map.numColumns).count: columnOffset =>
+              isSquare(map, pos, RelativePosition(-rowOffset, columnOffset - pos.column))
+          .sum
+        else
+          0
+      .sum
 
-    result / 4
+  private def isTree(map: Array2d, pos: Position): Boolean =
+    map.get(pos).contains('#')
 
-
+  private def isSquare(map: Array2d, corner: Position, side: RelativePosition): Boolean =
+    val otherSide = side.rotateRight
+    isTree(map, corner + side) && isTree(map, corner + otherSide) && isTree(map, corner + side + otherSide)
