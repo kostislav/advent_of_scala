@@ -2,38 +2,23 @@ package cz.judas.jan.advent.year2026
 
 import cz.judas.jan.advent.InputData
 
-import scala.collection.mutable
-
 object Day04:
   def part1(input: InputData): Int =
     input.lines
-      .map: barcode =>
-        bleh(barcode)
+      .map(shortestInstructions)
       .sum
 
   def part2(input: InputData): Int =
-    0
+    shortestInstructions(input.lines.mkString(""))
 
-  private def matches(barcode: String, instructions: String): Boolean =
-    barcode.zip(instructions.repeat(barcode.length))
-      .forall((b, i) => b == '?' || b == i)
-
-  private def startsWith(barcode: String, instructions: String): Boolean =
-    barcode.zip(instructions)
-      .forall((b, i) => b == '?' || b == i)
-
-  private def bleh(barcode: String): Int =
-    val queue = mutable.ArrayDeque("r", "o", "y", "g", "b", "v")
-    var result: Option[Int] = None
-    while result.isEmpty do
-      val partialInstructions = queue.removeHead()
-      if startsWith(barcode, partialInstructions) then
-        if matches(barcode, partialInstructions) then
-          result = Some(partialInstructions.length)
-        else
-          queue.addAll(
-            Seq("r", "o", "y", "g", "b", "v")
-              .map(next => s"${partialInstructions}${next}")
-              .filter(instructions => startsWith(barcode, instructions))
-          )
-    result.get
+  private def shortestInstructions(barcode: String): Int =
+    (1 to barcode.length)
+      .iterator
+      .find: length =>
+        val chunks = barcode.grouped(length).toSeq
+        (0 to length).forall: i =>
+          val differentChars = chunks
+            .flatMap(chunk => chunk.lift(i).filter(_ != '?'))
+            .toSet
+          differentChars.size <= 1
+      .get
