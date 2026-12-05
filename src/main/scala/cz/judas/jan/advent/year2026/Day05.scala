@@ -1,9 +1,6 @@
 package cz.judas.jan.advent.year2026
 
-import cz.judas.jan.advent.{InputData, floodFill, pattern}
-
-import java.util.regex.Pattern
-import scala.collection.mutable
+import cz.judas.jan.advent.{InputData, floodFill, pattern, separatedBy}
 
 object Day05:
   def part1(input: InputData): Long =
@@ -16,12 +13,7 @@ object Day05:
       .sum
 
   private def parseInstructions(input: InputData): Set[Instruction] =
-    val pattern = Pattern.compile("\\[(.+?)]")
-    val instructions = mutable.Set[Instruction]()
-    val matcher = pattern.matcher(input.whole)
-    while matcher.find() do
-      instructions += InputData.fromString(matcher.group(1)).wholeAs[Instruction]
-    instructions.toSet
+    input.wholeAs[Seq[Instruction] @separatedBy(" ")].toSet
 
   private def bleh(instructions: Set[Instruction], number: Long, depth: Int): Set[Long] =
     next(instructions, number)
@@ -46,11 +38,10 @@ object Day05:
       case Instruction.Backspace =>
         number / 10
 
-  //  @pattern("[{}]")
   enum Instruction:
-    @pattern("*{}") case Multiply(value: Int)
-    @pattern("/{}") case Divide(value: Int)
-    @pattern("{}->{}") case Replace(from: Int, to: Int)
-    @pattern("{}") case Digit(value: Int)
-    @pattern("oct") case Oct
-    @pattern("bksp") case Backspace
+    @pattern("[*{}]") case Multiply(value: Int)
+    @pattern("[/{}]") case Divide(value: Int)
+    @pattern("[{}->{}]") case Replace(from: Int, to: Int)
+    @pattern("[{}]") case Digit(value: Int)
+    @pattern("[oct]") case Oct
+    @pattern("[bksp]") case Backspace
