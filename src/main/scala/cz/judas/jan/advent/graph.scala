@@ -69,8 +69,8 @@ def floodFill[T](start: T)(neighbors: T => IterableOnce[T]): Set[T] =
   val toVisit = mutable.Queue[T](start)
   while toVisit.nonEmpty do
     val next = toVisit.dequeue()
-    visited += next
-    toVisit ++= neighbors(next).iterator.filterNot(visited.contains)
+    if visited.add(next) then
+      toVisit ++= neighbors(next).iterator.filterNot(visited.contains)
   visited.toSet
 
 class UndirectedGraph[T](neighbors: Map[T, Set[T]]):
