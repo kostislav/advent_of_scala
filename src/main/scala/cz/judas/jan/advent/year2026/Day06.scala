@@ -1,17 +1,16 @@
 package cz.judas.jan.advent.year2026
 
-import cz.judas.jan.advent.{InputData, Position, RelativePosition, UndirectedGraph, cartesianProduct, pattern, separatedBy}
+import cz.judas.jan.advent.{InputData, Position, RelativePosition, UndirectedGraph, cartesianProduct, findOrFail, pattern, separatedBy}
 
 import scala.collection.mutable
 
 object Day06:
   def part1(input: InputData): Int =
-    val graph = parseGraph(input)
-
-    var remaining = graph
-    while remaining.numNodes > 1 do
-      remaining = remaining.filterNodes(remaining.neighborsOf(_).size == 4)
-    remaining.nodes.iterator.next()
+    LazyList
+      .iterate(parseGraph(input)): remaining =>
+        remaining.filterNodes(remaining.neighborsOf(_).size == 4)
+      .findOrFail(_.numNodes == 1)
+      .nodes.head
 
   def part2(input: InputData): String =
     val result = part2(input, 2026, Map(1 -> Position(47, 30), 2 -> Position(29, 59), 3 -> Position(56, 35)))

@@ -89,6 +89,9 @@ extension[A] (values: IterableOnce[A])
       .sliding(2)
       .map { case Seq(x, y) => (x, y) }
 
+  def findOrFail(predicate: A => Boolean): A =
+    values.iterator.find(predicate).get
+
 
 extension[A] (values: Iterable[A])
   def unorderedCombinations: Iterator[(A, A)] =
