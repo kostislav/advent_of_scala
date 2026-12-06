@@ -91,6 +91,20 @@ class UndirectedGraph[T](neighbors: Map[T, Set[T]]):
         visited += node
         edges
 
+  def numNodes: Int =
+    neighbors.size
+
+  def filterNodes(keep: T => Boolean): UndirectedGraph[T] =
+    UndirectedGraph(
+      neighbors.view
+        .filterKeys(keep)
+        .mapValues(neighbors => neighbors.filter(keep))
+        .toMap
+    )
+  
+  def hasEdge(node1: T, node2: T): Boolean =
+    neighbors(node1).contains(node2)
+
 object UndirectedGraph:
   def builder[T]: Builder[T] =
     Builder()
