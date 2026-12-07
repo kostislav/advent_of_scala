@@ -41,6 +41,10 @@ case class RelativePosition(rowOffset: Int, columnOffset: Int):
   def unary_- : RelativePosition =
     RelativePosition(-rowOffset, -columnOffset)
 
+  @targetName("divide")
+  def /(divisor: Int): RelativePosition =
+    RelativePosition(rowOffset / divisor, columnOffset / divisor)
+
   def rotateRight: RelativePosition =
     RelativePosition(columnOffset, -rowOffset)
 

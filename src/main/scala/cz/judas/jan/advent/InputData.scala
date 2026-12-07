@@ -503,6 +503,8 @@ given longParser: StreamParsing[Long] with
       input.next()
       parsePositive(input).map(value => -value)
     else
+      if input.hasNext && input.peek == '+' then
+        input.next()
       parsePositive(input)
 
   private def parsePositive(input: ParseStream): Option[Long] =

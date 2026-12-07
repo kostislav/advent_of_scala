@@ -9,6 +9,7 @@ lazy val hello = project
 
 libraryDependencies ++= Seq(
   "com.google.guava" % "guava" % "33.8.0-jre",
+  "org.apache.commons" % "commons-math3" % "3.6.1",
 
   "com.github.sbt.junit" % "jupiter-interface" % JupiterKeys.jupiterVersion.value % Test,
   "org.scalatest" %% "scalatest" % "3.2.20" % Test
