@@ -7,80 +7,31 @@ import scala.collection.mutable
 
 object Day07:
   def part1(input: InputData): String =
-    ""
-//    val locations = parseLocations(input)
-//    val result = bleh("SHOVEL", locations, mutable.Map())
-//    s"${result.row},${result.column}"
+    val locations = parseLocations(input)
+    val result = bleh("SHOVEL", locations.toMap, mutable.Map())
+    s"${result.row},${result.column}"
 
   def part2(input: InputData): String =
-    var locations = parseLocations(input)
-//    var locations = parseLocations(input)
-//      .flatMap: (location, specification) =>
-//        val locationX = s"${location}_x"
-//        val locationY = s"${location}_y"
-//        specification match
-//          case LocationSpecification.At(pos) =>
-//            Seq(
-//              locationX -> LocationSpecification2.At(pos.row),
-//              locationY -> LocationSpecification2.At(pos.column),
-//            )
-//          case LocationSpecification.Offset(xOffset, yOffset, source) =>
-//            Seq(
-//              locationX -> LocationSpecification2.Offset(xOffset, s"${source}_x"),
-//              locationY -> LocationSpecification2.Offset(yOffset, s"${source}_y"),
-//            )
-//          case LocationSpecification.Between(first, second) =>
-//            Seq(
-//              locationX -> LocationSpecification2.Between(s"${first}_x", s"${second}_x"),
-//              locationY -> LocationSpecification2.Between(s"${first}_y", s"${second}_y"),
-//            )
-//      .to(mutable.Set)
+    val locations = parseLocations(input)
 
-    val relevantPoints = floodFill("X"): point =>
-      locations
-        .flatMap: (location, specification) =>
-          val neighbors = specification match
-            case LocationSpecification.At(pos) =>
-              Set.empty
-            case LocationSpecification.Offset(xOffset, yOffset, source) =>
-              Set(source)
-            case LocationSpecification.Between(first, second) =>
-              Set(first, second)
-          if location == point || neighbors.contains(point) then
-            Set(location) ++ neighbors
-          else
-            Set.empty
-
-    val relevantLocations = locations.filter: (location, specification) =>
-      if relevantPoints.contains(location) then
-        true
-      else
+    val points = locations
+      .flatMap: (location, specification) =>
         specification match
           case LocationSpecification.At(pos) =>
-            false
+            Set(location)
           case LocationSpecification.Offset(xOffset, yOffset, source) =>
-            relevantPoints.contains(source)
+            Set(location, source)
           case LocationSpecification.Between(first, second) =>
-            relevantPoints.contains(first) || relevantPoints.contains(second)
+            Set(location, first, second)
+      .toSet
 
-//    val points = locations
-//      .flatMap: (location, specification) =>
-//        specification match
-//          case LocationSpecification.At(pos) =>
-//            Set(location)
-//          case LocationSpecification.Offset(xOffset, yOffset, source) =>
-//            Set(location, source)
-//          case LocationSpecification.Between(first, second) =>
-//            Set(location, first, second)
-//      .toSet
+    val indexes = points.zipWithIndex.toMap
+    //    println(points.size) // TODO
 
-    val indexes = relevantPoints.zipWithIndex.toMap
-//    println(points.size) // TODO
-
-    val lhs = Array.ofDim[Double](relevantLocations.size * 2, indexes.size * 2)
+    val lhs = Array.ofDim[Double](locations.size * 2, indexes.size * 2)
     val rhs = Array.ofDim[Double](indexes.size * 2)
 
-    relevantLocations
+    locations
       .zipWithIndex
       .foreach:
         case ((location, specification), i) =>
@@ -92,8 +43,8 @@ object Day07:
             case LocationSpecification.At(pos) =>
               lhsXRow(xIndex) = 1
               lhsYRow(yIndex) = 1
-              rhs(xIndex) = pos.row
-              rhs(yIndex) = pos.column
+              rhs(i * 2) = pos.row
+              rhs(i * 2 + 1) = pos.column
             case LocationSpecification.Offset(xOffset, yOffset, source) =>
               val sourceXIndex = indexes(source) * 2
               val sourceYIndex = sourceXIndex + 1
@@ -101,8 +52,8 @@ object Day07:
               lhsYRow(yIndex) = 1
               lhsXRow(sourceXIndex) = -1
               lhsYRow(sourceYIndex) = -1
-              rhs(xIndex) = xOffset
-              rhs(yIndex) = yOffset
+              rhs(i * 2) = xOffset
+              rhs(i * 2 + 1) = yOffset
             case LocationSpecification.Between(first, second) =>
               val firstXIndex = indexes(first) * 2
               val firstYIndex = firstXIndex + 1
@@ -116,201 +67,72 @@ object Day07:
               lhsXRow(secondXIndex) = 1
               lhsYRow(secondYIndex) = 1
 
-    val solution = SingularValueDecomposition(Array2DRowRealMatrix(lhs)).getSolver.solve(ArrayRealVector(rhs))
-    println(s"${solution.getEntry(indexes("X") * 2)},${solution.getEntry(indexes("X") * 2 + 1)}") // TODO
-    //    println(locations.count(_._2.isInstanceOf[LocationSpecification.At])) // TODO
-//
-//    println(points.size) // TODO
+    val numRows = lhs.length
+    val numColumns = lhs(0).length
+    val realColumnIndexes = (0 until numColumns).to(mutable.Seq)
+    (0 until numRows).foreach: i =>
+      val (nextColumn, j) = (i until numColumns)
+        .flatMap: candidateColumn =>
+          (i until numRows)
+            .find: row =>
+              lhs(row)(candidateColumn) != 0.0
+            .map((candidateColumn, _))
+        .head
 
-//    val moreLocations = locations
-//      .flatMap: (location, specification) =>
-//        specification match
-//          case LocationSpecification.At(pos) =>
-//            Seq.empty
-//          case LocationSpecification.Offset(offsetX, offsetY, source) =>
-//            locations.flatMap: (otherLocation, otherSpecification) =>
-//              if otherLocation != location && otherSpecification == specification then
-////                println(s"Matched ${location} ${specification} to ${otherLocation} ${specification}") // TODO
-//                Seq(location -> LocationSpecification.Offset(0, 0, otherLocation))
-//              else if otherSpecification == LocationSpecification.Offset(-offsetX, -offsetY, location) then
-////                println(s"Matched 2 ${location} ${specification} to ${otherLocation} ${specification}") // TODO
-//                Seq(location -> LocationSpecification.Offset(0, 0, otherLocation))
-//              else
-//              else
-//                Seq.empty
-//          case LocationSpecification.Between(first, second) =>
-//            locations.flatMap: (otherLocation, otherSpecification) =>
-//              if otherLocation != location && (otherSpecification == specification || otherSpecification ==  LocationSpecification.Between(second, first)) then
-////                println(s"Matched 3 ${location} ${specification} ${otherLocation} ${otherSpecification}") // TODO
-//                Seq(location -> LocationSpecification.Offset(0, 0, otherLocation))
-//              else
-//                if otherLocation == location && specification != otherSpecification then
-//                  otherSpecification match
-//                    case LocationSpecification.Between(`first`, otherSecond) =>
-////                      println(s"Matched 4 ${location} ${specification} ${otherLocation} ${otherSpecification}") // TODO
-//                      Seq(second -> LocationSpecification.Offset(0, 0, otherSecond))
-//                    case LocationSpecification.Between(otherFirst, `second`) =>
-////                      println(s"Matched 5 ${location} ${specification} ${otherLocation} ${otherSpecification}") // TODO
-//                      Seq(first -> LocationSpecification.Offset(0, 0, otherFirst))
-//                    case _ =>
-//                      Seq.empty
-//                else
-//                  Seq.empty
-//
-//    println(moreLocations.size) // TODO
-//
-//    locations = locations ++ moreLocations
-//
-//    val done = mutable.Map[String, Position]()
-//    var stop = false
-//
-//    while !stop do
-//      val newLocations = locations.filter: (location, specification) =>
-//        specification match
-//          case LocationSpecification.At(pos) =>
-//            done.put(location, pos)
-//            false
-//          case LocationSpecification.Offset(offsetX, offsetY, source) =>
-//            val offset = RelativePosition(offsetX, offsetY)
-//            if done.contains(source) then
-//              done.put(location, done(source) + offset)
-//              false
-//            else if done.contains(location) then
-//              done.put(source, done(location) - offset)
-//              false
-//            else
-//              true
-//          case LocationSpecification.Between(first, second) =>
-//            if done.contains(first) && done.contains(second) then
-//              val pos = done(first) + (done(second) - done(first)) / 2
-//              done.put(location, pos)
-//              false
-//            else if done.contains(first) && done.contains(location) then
-//              val offset = done(location) - done(first)
-//              done.put(second, done(location) + offset)
-//              false
-//            else if done.contains(second) && done.contains(location) then
-//              val offset = done(second) - done(location)
-//              done.put(first, done(location) - offset)
-//              false
-//            else
-//              true
-//
-//      if newLocations.size == locations.size then
-//        println(newLocations.size) // TODO
-//        stop = true
-//      else
-//        locations = newLocations
-//
-//    println(done.size) // TODO
-//
-//    locations.foreach: (location, specification) =>
-//      specification match
-//        case LocationSpecification.At(pos) =>
-//          ()
-//        case LocationSpecification.Offset(offsetX, offsetY, source) =>
-//          if done.contains(source) then
-//            println(specification) // TODO
-//            println(source) // TODO
-//        case LocationSpecification.Between(first, second) =>
-//          if done.contains(first) then
-//            println(specification) // TODO
-//            println(first) // TODO
-//          if done.contains(second) then
-//            println(specification) // TODO
-//            println(second) // TODO
+      if nextColumn != i then
+        (0 until numRows).foreach: rowIndex =>
+          val row = lhs(rowIndex)
+          val tmp = row(i)
+          row(i) = row(nextColumn)
+          row(nextColumn) = tmp
+        val tmp = realColumnIndexes(i)
+        realColumnIndexes(i) = realColumnIndexes(nextColumn)
+        realColumnIndexes(nextColumn) = tmp
 
-//    locations = locations + ("X" -> LocationSpecification.At(Position(0, 0)))
-//    done.clear()
-//
-//    stop = false
-//    while !stop do
-//      val newLocations = locations.filter: (location, specification) =>
-//        specification match
-//          case LocationSpecification.At(pos) =>
-//            done.put(location, pos)
-//            false
-//          case LocationSpecification.Offset(offsetX, offsetY, source) =>
-//            val offset = RelativePosition(offsetX, offsetY)
-//            if done.contains(source) then
-//              done.put(location, done(source) + offset)
-//              false
-//            else if done.contains(location) then
-//              done.put(source, done(location) - offset)
-//              false
-//            else
-//              true
-//          case LocationSpecification.Between(first, second) =>
-//            if done.contains(first) && done.contains(second) then
-//              done.put(location, done(first) + (done(second) - done(first)) / 2)
-//              false
-//            else if done.contains(first) && done.contains(location) then
-//              val offset = done(location) - done(first)
-//              done.put(second, done(location) + offset)
-//              false
-//            else if done.contains(second) && done.contains(location) then
-//              val offset = done(second) - done(location)
-//              done.put(first, done(location) - offset)
-//              false
-//            else
-//              true
-//
-//      if newLocations.size == locations.size then
-//        stop = true
-//      else
-//        locations = newLocations
-//
-//
-//    val rows = done.values.map(_.row)
-//    val cols = done.values.map(_.column)
-//    val minRow = rows.min / 10
-//    val maxRow = rows.max / 10
-//    val minCol = cols.min / 10
-//    val maxCol = cols.max / 10
-//
-//    val points = done.values.toSet.map(position => Position(position.row / 10, position.column / 10))
-////    val shovel = done("SHOVEL")
-////    val smallShovel = Position(shovel.row / 10, shovel.column / 10)
-//    (minRow to maxRow).foreach: row =>
-//      (minCol to maxCol).foreach: column =>
-//        val pos = Position(row, column)
-////        if pos == smallShovel then
-////          print('S')
-////        else if points.contains(pos) then
-//        if points.contains(pos) then
-//          print('X')
-//        else
-//          print(' ')
-//      print('\n')
-//
-//    breke("X", locations)
+      val tmp = lhs(i)
+      lhs(i) = lhs(j)
+      lhs(j) = tmp
 
-//    val keke = locations
-//      .flatMap: (location, specification) =>
-//        specification match
-//          case LocationSpecification.Between(first, second) =>
-//            Seq(Set(first, second))
-//          case LocationSpecification.At(_) =>
-//            Seq.empty
-//          case LocationSpecification.Offset(_, _, _) =>
-//            Seq.empty
+      val tmp2 = rhs(i)
+      rhs(i) = rhs(j)
+      rhs(j) = tmp2
+
+      val major = lhs(i)(i)
+      if major != 1.0 then
+        (i until numColumns).foreach: k =>
+          lhs(i)(k) /= major
+        rhs(i) /= major
+
+      ((i + 1) until numRows).foreach: row =>
+        if lhs(row)(i) != 0.0 then
+          val coefficient = lhs(row)(i)
+          (i until numColumns).foreach: k =>
+            lhs(row)(k) -= coefficient * lhs(i)(k)
+          rhs(row) -= coefficient * rhs(i)
+
+//      lhs.zipWithIndex.foreach: (row, i) =>
+//        println(s"${row.mkString("(", ", ", ")")} = ${rhs(i)}") // TODO
+//      println() // TODO
 //
-//    println(keke.histogram.asMap.filter(_._2 > 1)) // TODO
+//    println("-------") // TODO
+//    println() // TODO
 
-//    println(done.get("X")) // TODO
+    (0 until (numRows - 1)).reverse.foreach: i =>
+      ((i + 1) until numRows).foreach: j =>
+        val coefficient = lhs(i)(j)
+        if coefficient != 0.0 then
+          (0 until numColumns).foreach: k =>
+            lhs(i)(k) -= coefficient * lhs(j)(k)
+          rhs(i) -= coefficient * rhs(j)
 
+//      lhs.zipWithIndex.foreach: (row, i) =>
+//        println(s"${row.mkString("(", ", ", ")")} = ${rhs(i)}") // TODO
+//      println() // TODO
+
+    println(rhs(realColumnIndexes(indexes("X") * 2))) // TODO
+    println(rhs(realColumnIndexes(indexes("X") * 2 + 1))) // TODO
+//    println(lhs.last.mkString("Array(", ", ", ")")) // TODO
     ""
-
-//  def breke(what: String, locations: Map[String, LocationSpecification]): Unit =
-//    println(what) // TODO
-//    locations(what) match
-//      case LocationSpecification.At(pos) =>
-//        ()
-//      case LocationSpecification.Offset(_, _, pos) =>
-//        breke(pos, locations)
-//      case LocationSpecification.Between(start, end) =>
-//        breke(start, locations)
-//        breke(end, locations)
 
   private def parseLocations(input: InputData): Seq[(String, LocationSpecification)] =
     input
@@ -328,7 +150,6 @@ object Day07:
         parts(0) -> specification
       .toSeq
       //      .linesAs[LocationDescription].map(description => description.location -> description.where)
-//      .toMap
 
   private def bleh(location: String, locations: Map[String, LocationSpecification], resolved: mutable.Map[String, Position]): Position =
     resolved.get(location) match
@@ -351,30 +172,6 @@ object Day07:
             val pos = firstPos + offset
             resolved.put(location, pos)
             pos
-
-//  private def bleh2(location: String, locations: Seq[(String, LocationSpecification)], resolved: mutable.Map[String, Position], visited: Set[String]): Position =
-//    resolved.get(location) match
-//      case Some(found) =>
-//        found
-//      case None =>
-//
-//        locations(location) match
-//          case LocationSpecification.At(pos) =>
-//            resolved.put(location, pos)
-//            pos
-//          case LocationSpecification.Offset(xOffset, yOffset, source) =>
-//            val sourcePos = bleh2(source, locations, resolved)
-//            val pos = sourcePos + RelativePosition(xOffset, yOffset)
-//            resolved.put(location, pos)
-//            pos
-//          case LocationSpecification.Between(first, second) =>
-//            val firstPos = bleh2(first, locations, resolved)
-//            val secondPos = bleh2(second, locations, resolved)
-//            val offset = (secondPos - firstPos) / 2
-//            val pos = firstPos + offset
-//            resolved.put(location, pos)
-//            pos
-
 
 @pattern("{} is {}")
 case class LocationDescription(location: String, where: LocationSpecification)
