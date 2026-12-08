@@ -1,20 +1,22 @@
 package cz.judas.jan.advent.year2026
 
-import cz.judas.jan.advent.{InputData, substringAfter}
+import cz.judas.jan.advent.{InputData, pattern}
 
 import scala.annotation.tailrec
 
 object Day08:
   def part1(input: InputData): String =
-    val Input(seed, start, length) = parseInput(input)
+    val Input(seed, start, length) = input.wholeAs[Input]
     solve(seed, start, length)
 
   def part2(input: InputData): String =
-    val Input(seed, start, length) = parseInput(input)
+    val Input(seed, start, length) = input.wholeAs[Input]
     solve(seed, start + 100000000000000L, length)
 
   private def solve(seed: String, start: Long, length: Int): String =
-    (0 until length).map(i => passwordChar(seed, start + i - 1)).mkString("")
+    (0 until length)
+      .map(i => passwordChar(seed, start + i - 1))
+      .mkString("")
 
   @tailrec
   private def passwordChar(seed: String, position: Long): Char =
@@ -27,8 +29,5 @@ object Day08:
       val offset = position - blockStart
       passwordChar(seed, n - 1 + n - 1 - offset)
 
-  private def parseInput(input: InputData): Input =
-    val lines = input.lines.map(_.substringAfter(": ")).toSeq
-    Input(lines.head, lines(1).toInt, lines(2).toInt)
-
+@pattern("Seed: {}\nPassword start: {}\nPassword length: {}")
 case class Input(seed: String, start: Int, length: Int)
