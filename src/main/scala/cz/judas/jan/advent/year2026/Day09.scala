@@ -1,6 +1,6 @@
 package cz.judas.jan.advent.year2026
 
-import cz.judas.jan.advent.{InputData, Position, RelativePosition}
+import cz.judas.jan.advent.{InputData, Position, RelativePosition, floodFill}
 import cz.judas.jan.advent.year2026.Tile
 
 import scala.collection.mutable
@@ -16,7 +16,39 @@ object Day09:
     score(mainboard.toMap)
 
   def part2(input: InputData): Long =
-    0
+    val mainboard = parseInput(input).to(mutable.Map)
+
+    while mainboard.exists(_._2 == Tile.Damaged) do
+      deduce(mainboard)
+
+      val missing = mainboard.filter(_._2 == Tile.Damaged)
+      if missing.nonEmpty then
+        missing.keys.foreach: pos =>
+  //        TODO dedup
+          val neighborConnections = RelativePosition.horizontalDirections
+            .map(dir => dir -> isConnected(mainboard.getOrElse(pos + dir, Tile.Obstruction), dir))
+            .toMap
+
+          val connectedNeighbors = neighborConnections.filter(_._2.contains(true)).keys.toSet
+          if connectedNeighbors.size == 1 then
+            val connectedNeighbor = connectedNeighbors.head
+            val circuit = floodFill(pos + connectedNeighbor): x =>
+              RelativePosition.horizontalDirections
+                .filter(dir => isConnected(mainboard.getOrElse(x + dir, Tile.Obstruction), dir).contains(true))
+                .map(x + _)
+            val options = neighborConnections.filter(_._2.isEmpty).keys.toSet
+            if options.size == 2 then
+              val invalidOption = options.find: option =>
+                RelativePosition.horizontalDirections
+                  .exists: dir =>
+                    val neighbor = pos + option + dir
+                    isConnected(mainboard.getOrElse(neighbor, Tile.Obstruction), dir).contains(true) && circuit.contains(neighbor)
+
+              if invalidOption.isDefined then
+                val validOption = (options -- invalidOption).head
+                mainboard.put(pos, Tile.Known(pipesByDirections(Set(connectedNeighbor, validOption))))
+
+    score(mainboard.toMap)
 
   private def deduce(mainboard: mutable.Map[Position, Tile]): Unit =
     var toDo = mainboard.filter(_._2 == Tile.Damaged).keys
