@@ -26,4 +26,4 @@ class Day09Test:
 
   @Test
   def part2Works(): Unit =
-    assert(Day09.part2(input) == 0)
+    assert(Day09.part2(input) == 2663193L)

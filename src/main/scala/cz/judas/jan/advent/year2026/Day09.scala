@@ -6,28 +6,21 @@ import cz.judas.jan.advent.year2026.Tile
 import scala.collection.mutable
 
 object Day09:
+  private val pipesByDirections = Pipe.values.map(pipe => pipe.directions -> pipe).toMap
+
   def part1(input: InputData): Long =
-    val mainboard = input.asArray2d
-      .entries
-      .map: (pos, c) =>
-        val tile = c match
-          case '#' => Tile.Obstruction
-          case '.' => Tile.Damaged
-          case _ => Tile.Known(
-            c match
-              case '|' => Pipe.UpDown
-              case '-' => Pipe.LeftRight
-              case 'F' => Pipe.DownRight
-              case '7' => Pipe.DownLeft
-              case 'L' => Pipe.UpRight
-              case 'J' => Pipe.UpLeft
-          )
-        pos -> tile
-      .to(mutable.Map)
+    val mainboard = parseInput(input).to(mutable.Map)
 
-    val pipesByDirections = Pipe.values.map(pipe => pipe.directions -> pipe).toMap
+    deduce(mainboard)
 
+    score(mainboard.toMap)
+
+  def part2(input: InputData): Long =
+    0
+
+  private def deduce(mainboard: mutable.Map[Position, Tile]): Unit =
     var toDo = mainboard.filter(_._2 == Tile.Damaged).keys
+
     while toDo.nonEmpty do
       val newToDo = mutable.Set[Position]()
       toDo.foreach: pos =>
@@ -46,11 +39,31 @@ object Day09:
           mainboard.put(pos, Tile.Known(pipesByDirections(connectedNeighbors)))
           newToDo ++= otherNeighbors.map(pos + _)
 
-      toDo = newToDo.filter: pos =>
-        mainboard.getOrElse(pos, Tile.Obstruction) match
-          case Tile.Damaged => true
-          case _ => false
+        toDo = newToDo.filter: pos =>
+          mainboard.getOrElse(pos, Tile.Obstruction) match
+            case Tile.Damaged => true
+            case _ => false
 
+  private def parseInput(input: InputData): Map[Position, Tile] =
+    input.asArray2d
+      .entries
+      .map: (pos, c) =>
+        val tile = c match
+          case '#' => Tile.Obstruction
+          case '.' => Tile.Damaged
+          case _ => Tile.Known(
+            c match
+              case '|' => Pipe.UpDown
+              case '-' => Pipe.LeftRight
+              case 'F' => Pipe.DownRight
+              case '7' => Pipe.DownLeft
+              case 'L' => Pipe.UpRight
+              case 'J' => Pipe.UpLeft
+          )
+        pos -> tile
+      .toMap
+
+  private def score(mainboard: Map[Position, Tile]): Long =
     mainboard
       .map: (pos, tile) =>
         val positionFactor = 1 + pos.row + 1000 * pos.column
@@ -66,9 +79,6 @@ object Day09:
           case _ => 0
         positionFactor.toLong * basePrintTime
       .sum
-
-  def part2(input: InputData): Int =
-    0
 
   private def isConnected(tile: Tile, comingFrom: RelativePosition): Option[Boolean] =
     tile match
