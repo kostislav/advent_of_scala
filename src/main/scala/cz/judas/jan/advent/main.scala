@@ -1,6 +1,6 @@
 package cz.judas.jan.advent
 
 @main def entrypoint(): Unit =
-  val (result, time) = run(year = 2026, day = 8, part = 2)
+  val (result, time) = run(year = 2026, day = 9, part = 1)
   println(result)
   println(s"It took ${time} ms")
